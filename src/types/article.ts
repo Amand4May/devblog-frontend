@@ -1,12 +1,12 @@
 export interface Article {
-  id: number;
+  id: string;
+  category: string;
   title: string;
   excerpt: string;
-  category: string;
   date: string;
-  readTime: string;
-  views: number;
-  likes: number;
-  author: string;
-  image: string;
+  imageUrl: string;
+  author?: string;
+  readTime?: string;
+  views?: number;
+  likes?: number;
 }

@@ -1,80 +1,65 @@
-import React from 'react';
+import { Search, Moon, Sun, Menu, LogIn, User } from 'lucide-react';
 import { Logo } from './Logo';
-import { Sun, Moon, User, LogIn } from 'lucide-react';
+import { useTheme } from '../contexts/ThemeContext';
+import { Link, useLocation } from 'react-router-dom';
 
-interface HeaderProps {
-  darkMode: boolean;
-  setDarkMode: (value: boolean) => void;
-  currentTab: string;
-  setCurrentTab: (tab: 'home' | 'articles' | 'login' | 'register') => void;
-}
+export function Header() {
+  const { isDark, toggleTheme } = useTheme();
+  const location = useLocation();
 
-export function Header({ darkMode, setDarkMode, currentTab, setCurrentTab }: HeaderProps) {
   return (
-    <header className={`w-full border-b sticky top-0 z-50 backdrop-blur-md transition-colors ${
-      darkMode ? 'bg-[#0f0709]/80 border-brand-border' : 'bg-white/80 border-slate-200'
-    }`}>
+    <header className="w-full border-b sticky top-0 z-50 transition-colors bg-white border-slate-200 dark:bg-brand-bg dark:border-brand-border">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         
-        {/* Logo passando o darkMode para alternar o texto entre branco e preto */}
-        <div onClick={() => setCurrentTab('home')} className="cursor-pointer">
-          <Logo darkMode={darkMode} />
-        </div>
+        <Link to="/" className="hover:opacity-80 transition-opacity">
+          <Logo darkMode={isDark} />
+        </Link>
 
-        {/* Navegação */}
-        <nav className="flex items-center gap-6">
-          <button 
-            onClick={() => setCurrentTab('home')}
-            className={`font-medium transition-colors cursor-pointer ${
-              currentTab === 'home' 
-                ? 'text-[#ff0055]' 
-                : darkMode ? 'text-white hover:text-[#ff0055]' : 'text-slate-700 hover:text-[#ff0055]'
-            }`}
+        {/* Navegação Desktop */}
+        <nav className="hidden md:flex items-center gap-8">
+          <Link 
+            to="/" 
+            className={`text-sm font-medium transition-colors ${location.pathname === '/' ? 'text-[#ff0055]' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'}`}
           >
             Home
-          </button>
-          <button 
-            onClick={() => setCurrentTab('articles')}
-            className={`font-medium transition-colors cursor-pointer ${
-              currentTab === 'articles' 
-                ? 'text-[#ff0055]' 
-                : darkMode ? 'text-slate-300 hover:text-[#ff0055]' : 'text-slate-600 hover:text-[#ff0055]'
-            }`}
+          </Link>
+          <Link 
+            to="/artigos" 
+            className={`text-sm font-medium transition-colors ${location.pathname === '/artigos' ? 'text-[#ff0055]' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'}`}
           >
             Artigos
-          </button>
+          </Link>
+          
+          <div className="w-px h-6 bg-slate-200 dark:bg-brand-border"></div>
 
-          <div className={`h-6 w-[1px] mx-1 ${darkMode ? 'bg-brand-border' : 'bg-slate-200'}`}></div>
-
-          {/* Botão de Tema (Sol / Lua) */}
-          <button 
-            onClick={() => setDarkMode(!darkMode)}
-            className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-              darkMode ? 'bg-[#180c10] border-brand-border text-slate-300 hover:text-[#ff0055]' : 'bg-slate-100 border-slate-200 text-slate-700 hover:text-[#ff0055]'
-            }`}
-            title="Alternar Tema"
-          >
-            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-
-          {/* Botões de Acesso */}
           <div className="flex items-center gap-3">
             <button 
-              onClick={() => setCurrentTab('login')}
-              className={`flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                currentTab === 'login' ? 'text-[#ff0055]' : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-slate-900'
-              }`}
+              onClick={toggleTheme} 
+              className="p-2 rounded-lg transition-colors text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-brand-card cursor-pointer"
+            >
+              {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link 
+              to="/login"
+              className="flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer"
             >
               <LogIn size={16} /> Entrar
-            </button>
-            <button 
-              onClick={() => setCurrentTab('register')}
+            </Link>
+            <Link 
+              to="/cadastro"
               className="flex items-center gap-2 bg-[#ff0055] hover:bg-[#e0004c] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-[0_0_12px_rgba(255,0,85,0.4)] transition-all cursor-pointer"
             >
               <User size={16} /> Cadastrar
-            </button>
+            </Link>
           </div>
         </nav>
+
+        <button className="md:hidden p-2 text-slate-600 dark:text-slate-300">
+          <Menu size={24} />
+        </button>
 
       </div>
     </header>
