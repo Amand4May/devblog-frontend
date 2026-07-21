@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+
+@theme {
+  --color-brand-bg: #12090c;
+  --color-brand-card: #1f1116; 
+  --color-brand-border: #2d161f; 
+}
