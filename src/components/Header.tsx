@@ -6,7 +6,7 @@ interface HeaderProps {
   darkMode: boolean;
   setDarkMode: (value: boolean) => void;
   currentTab: string;
-  setCurrentTab: (tab: 'home' | 'articles') => void;
+  setCurrentTab: (tab: 'home' | 'articles' | 'login' | 'register') => void;
 }
 
 export function Header({ darkMode, setDarkMode, currentTab, setCurrentTab }: HeaderProps) {
@@ -59,12 +59,18 @@ export function Header({ darkMode, setDarkMode, currentTab, setCurrentTab }: Hea
 
           {/* Botões de Acesso */}
           <div className="flex items-center gap-3">
-            <button className={`flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-              darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-slate-900'
-            }`}>
+            <button 
+              onClick={() => setCurrentTab('login')}
+              className={`flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                currentTab === 'login' ? 'text-[#ff0055]' : darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-slate-900'
+              }`}
+            >
               <LogIn size={16} /> Entrar
             </button>
-            <button className="flex items-center gap-2 bg-[#ff0055] hover:bg-[#e0004c] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-[0_0_12px_rgba(255,0,85,0.4)] transition-all cursor-pointer">
+            <button 
+              onClick={() => setCurrentTab('register')}
+              className="flex items-center gap-2 bg-[#ff0055] hover:bg-[#e0004c] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-[0_0_12px_rgba(255,0,85,0.4)] transition-all cursor-pointer"
+            >
               <User size={16} /> Cadastrar
             </button>
           </div>

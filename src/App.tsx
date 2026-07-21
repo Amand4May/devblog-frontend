@@ -4,10 +4,11 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Newsletter } from './components/Newsletter';
 import { ArticlesPage } from './pages/ArticlesPage';
+import { AuthPage } from './pages/AuthPage';
 
 export function App() {
   const [darkMode, setDarkMode] = useState(true);
-  const [currentTab, setCurrentTab] = useState<'home' | 'articles'>('home');
+  const [currentTab, setCurrentTab] = useState<'home' | 'articles' | 'login' | 'register'>('home');
 
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-[#0f0709] text-white' : 'bg-slate-50 text-slate-900'}`}>
@@ -22,12 +23,14 @@ export function App() {
 
       {/* Conteúdo Dinâmico */}
       <main className="flex-1">
-        {currentTab === 'home' ? (
+        
+        {/* 1. Tela Home */}
+        {currentTab === 'home' && (
           <>
-            {/* 1. Hero */}
+            {/* Hero */}
             <Hero darkMode={darkMode} />
 
-            {/* 2. Destaques da Semana (Artigo Principal + Cards menores do acervo abaixo) */}
+            {/* Destaques da Semana */}
             <section className="w-full max-w-7xl mx-auto px-6 py-12">
               <h2 className={`font-black text-2xl uppercase tracking-widest mb-8 flex items-center gap-3 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
                 <span className="w-3.5 h-3.5 bg-[#ff0055] animate-pulse rounded-full shadow-[0_0_10px_#ff0055]"></span>
@@ -71,9 +74,8 @@ export function App() {
                 </div>
               </div>
 
-              {/* 3 Cards Menores Coloridos com Fotos embaixo (Estilo Acervo) */}
+              {/* Cards Menores Coloridos */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                
                 <article onClick={() => setCurrentTab('articles')} className={`group cursor-pointer border p-4 rounded-xl transition-all duration-300 flex flex-col justify-between shadow-md ${
                   darkMode ? 'bg-brand-card border-brand-border hover:border-cyan-400' : 'bg-white border-slate-200 hover:border-cyan-500'
                 }`}>
@@ -127,20 +129,15 @@ export function App() {
                     <span>⏱ 4 min</span>
                   </div>
                 </article>
-
               </div>
             </section>
 
-            {/* 3. Últimos Artigos com Carrossel */}
+            {/* Últimos Artigos */}
             <section className={`w-full max-w-7xl mx-auto px-6 py-12 border-t ${darkMode ? 'border-brand-border' : 'border-slate-200'}`}>
               <div className="flex items-center justify-between mb-8">
                 <div>
                   <h3 className={`text-3xl font-extrabold tracking-tight mb-1 ${darkMode ? 'text-white' : 'text-slate-900'}`}>Últimos Artigos</h3>
                   <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Navegue pelas publicações e notas técnicas mais recentes.</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button className={`p-3 rounded-lg border transition-colors cursor-pointer ${darkMode ? 'bg-brand-card border-brand-border text-white hover:border-[#ff0055]' : 'bg-white border-slate-300 text-slate-800 hover:border-[#ff0055]'}`}>&lt;</button>
-                  <button className={`p-3 rounded-lg border transition-colors cursor-pointer ${darkMode ? 'bg-brand-card border-brand-border text-white hover:border-[#ff0055]' : 'bg-white border-slate-300 text-slate-800 hover:border-[#ff0055]'}`}>&gt;</button>
                 </div>
               </div>
 
@@ -168,12 +165,21 @@ export function App() {
               </div>
             </section>
 
-            {/* 4. Newsletter */}
+            {/* Newsletter */}
             <Newsletter darkMode={darkMode} />
           </>
-        ) : (
-          <ArticlesPage darkMode={darkMode} />
         )}
+
+        {/* 2. Tela de Artigos */}
+        {currentTab === 'articles' && <ArticlesPage darkMode={darkMode} />}
+
+        {/* 3. Tela de Login */}
+        {currentTab === 'login' && <AuthPage darkMode={darkMode} initialMode="login" />}
+
+        {/* 4. Tela de Cadastro */}
+        {currentTab === 'register' && <AuthPage darkMode={darkMode} initialMode="register" />}
+        
+
       </main>
 
       {/* Footer */}

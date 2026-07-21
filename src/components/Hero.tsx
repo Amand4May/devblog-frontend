@@ -1,11 +1,12 @@
 import React from 'react';
-import { ArrowRight, Users, BookOpen, Sparkles } from 'lucide-react';
+import { ArrowRight, Users, BookOpen } from 'lucide-react';
 
 interface HeroProps {
   darkMode: boolean;
+  onExploreClick: () => void;
 }
 
-export function Hero({ darkMode }: HeroProps) {
+export function Hero({ darkMode, onExploreClick }: HeroProps) {
   return (
     <section className="w-full relative overflow-hidden pt-12 pb-20 px-6 flex flex-col items-center text-center">
       
@@ -29,8 +30,11 @@ export function Hero({ darkMode }: HeroProps) {
 
         {/* Botão Principal */}
         <div className="mb-14">
-          <button className="bg-[#ff0055] hover:bg-[#e0004c] text-white px-8 py-3.5 rounded-xl font-bold text-base shadow-[0_0_20px_rgba(255,0,85,0.4)] transition-all flex items-center gap-2 group cursor-pointer">
-             Começar a Explorar
+          <button 
+            onClick={onExploreClick}
+            className="bg-[#ff0055] hover:bg-[#e0004c] text-white px-8 py-3.5 rounded-xl font-bold text-base shadow-[0_0_20px_rgba(255,0,85,0.4)] transition-all flex items-center gap-2 group cursor-pointer"
+          >
+            Começar a Explorar
             <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
