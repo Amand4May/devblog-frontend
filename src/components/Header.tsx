@@ -1,28 +1,75 @@
+import React from 'react';
 import { Logo } from './Logo';
+import { Sun, Moon, User, LogIn } from 'lucide-react';
 
-export function Header() {
+interface HeaderProps {
+  darkMode: boolean;
+  setDarkMode: (value: boolean) => void;
+  currentTab: string;
+  setCurrentTab: (tab: 'home' | 'articles') => void;
+}
+
+export function Header({ darkMode, setDarkMode, currentTab, setCurrentTab }: HeaderProps) {
   return (
-    <header className="bg-brand-bg border-b border-brand-border text-white py-4 px-6 md:px-12 flex justify-between items-center sticky top-0 z-50">
-      
-      {/* Substituímos a logo antiga pelo componente novo! */}
-      <a href="/" className="hover:opacity-80 transition-opacity">
-        <Logo />
-      </a>
+    <header className={`w-full border-b sticky top-0 z-50 backdrop-blur-md transition-colors ${
+      darkMode ? 'bg-[#0f0709]/80 border-brand-border' : 'bg-white/80 border-slate-200'
+    }`}>
+      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        
+        {/* Logo passando o darkMode para alternar o texto entre branco e preto */}
+        <div onClick={() => setCurrentTab('home')} className="cursor-pointer">
+          <Logo darkMode={darkMode} />
+        </div>
 
-      {/* Links Centrais (Escondidos no celular, visíveis no PC) */}
-      <nav className="hidden md:flex gap-8 items-center text-sm text-stone-300">
-        <a href="#" className="hover:text-rose-400 transition-colors">Home</a>
-        <a href="#" className="hover:text-rose-400 transition-colors">Artigos</a>
-      </nav>
+        {/* Navegação */}
+        <nav className="flex items-center gap-6">
+          <button 
+            onClick={() => setCurrentTab('home')}
+            className={`font-medium transition-colors cursor-pointer ${
+              currentTab === 'home' 
+                ? 'text-[#ff0055]' 
+                : darkMode ? 'text-white hover:text-[#ff0055]' : 'text-slate-700 hover:text-[#ff0055]'
+            }`}
+          >
+            Home
+          </button>
+          <button 
+            onClick={() => setCurrentTab('articles')}
+            className={`font-medium transition-colors cursor-pointer ${
+              currentTab === 'articles' 
+                ? 'text-[#ff0055]' 
+                : darkMode ? 'text-slate-300 hover:text-[#ff0055]' : 'text-slate-600 hover:text-[#ff0055]'
+            }`}
+          >
+            Artigos
+          </button>
 
-      {/* Botões de Ação */}
-      <div className="flex gap-4 items-center">
-        <button className="text-sm text-stone-300 hover:text-white transition-colors">
-          Entrar
-        </button>
-        <button className="bg-rose-500 hover:bg-rose-400 text-stone-950 font-semibold py-2 px-5 rounded-md transition-colors text-sm">
-          Cadastrar
-        </button>
+          <div className={`h-6 w-[1px] mx-1 ${darkMode ? 'bg-brand-border' : 'bg-slate-200'}`}></div>
+
+          {/* Botão de Tema (Sol / Lua) */}
+          <button 
+            onClick={() => setDarkMode(!darkMode)}
+            className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+              darkMode ? 'bg-[#180c10] border-brand-border text-slate-300 hover:text-[#ff0055]' : 'bg-slate-100 border-slate-200 text-slate-700 hover:text-[#ff0055]'
+            }`}
+            title="Alternar Tema"
+          >
+            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+
+          {/* Botões de Acesso */}
+          <div className="flex items-center gap-3">
+            <button className={`flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+              darkMode ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-slate-900'
+            }`}>
+              <LogIn size={16} /> Entrar
+            </button>
+            <button className="flex items-center gap-2 bg-[#ff0055] hover:bg-[#e0004c] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-[0_0_12px_rgba(255,0,85,0.4)] transition-all cursor-pointer">
+              <User size={16} /> Cadastrar
+            </button>
+          </div>
+        </nav>
+
       </div>
     </header>
   );

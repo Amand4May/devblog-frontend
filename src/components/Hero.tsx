@@ -1,52 +1,100 @@
-export function Hero() {
-  return (
-    <section className="flex flex-col items-center justify-center text-center pt-24 pb-12 px-6 max-w-5xl mx-auto">
-      
-      {/* Título Principal estilo Linear */}
-      <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 tracking-tight leading-tight max-w-3xl">
-        O sistema de publicações para <span className="text-rose-400">mentes curiosas.</span>
-      </h1>
-      
-      <p className="text-stone-400 text-lg mb-10 max-w-2xl">
-        Um espaço dedicado a explorar o futuro do desenvolvimento, hardware e ideias que moldam a próxima geração de produtos.
-      </p>
+import React from 'react';
+import { ArrowRight, Users, BookOpen, Sparkles } from 'lucide-react';
 
-      {/* A "Tela de Demonstração" (Mockup Window) */}
-      <div className="w-full mt-8 relative group">
+interface HeroProps {
+  darkMode: boolean;
+}
+
+export function Hero({ darkMode }: HeroProps) {
+  return (
+    <section className="w-full relative overflow-hidden pt-12 pb-20 px-6 flex flex-col items-center text-center">
+      
+      {/* Luz de fundo difusa */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-[#ff0055]/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+      <div className="max-w-5xl mx-auto relative z-10 flex flex-col items-center">
         
-        {/* Efeito de brilho de fundo (Glow) */}
-        <div className="absolute -inset-1 bg-gradient-to-r from-rose-500 to-purple-600 rounded-xl blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
-        
-        {/* Janela do App */}
-        <div className="relative bg-brand-bg border border-brand-border rounded-xl overflow-hidden shadow-2xl flex flex-col h-80 md:h-96 text-left">
+        {/* Título Principal */}
+        <h1 className={`text-4xl md:text-6xl lg:text-7xl font-black tracking-tight mb-6 leading-tight mt-4 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+          Conhecimento técnico <br />
+          <span className={darkMode ? 'text-white' : 'text-slate-900'}>para</span>{' '}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff0055] to-[#ff3377]">
+            mentes curiosas.
+          </span>
+        </h1>
+
+        <p className={`text-base md:text-xl max-w-2xl mb-8 leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+          Um espaço dedicado a explorar o futuro do desenvolvimento, hardware e ideias que moldam a próxima geração de produtos.
+        </p>
+
+        {/* Botão Principal */}
+        <div className="mb-14">
+          <button className="bg-[#ff0055] hover:bg-[#e0004c] text-white px-8 py-3.5 rounded-xl font-bold text-base shadow-[0_0_20px_rgba(255,0,85,0.4)] transition-all flex items-center gap-2 group cursor-pointer">
+             Começar a Explorar
+            <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+          </button>
+        </div>
+
+        {/* Bloco do Editor de Código */}
+        <div className="w-full max-w-3xl relative">
           
-          {/* Barra de Título (Estilo macOS) */}
-          <div className="bg-brand-card border-b border-brand-border h-10 flex items-center px-4 gap-2">
-            <div className="w-3 h-3 rounded-full bg-stone-700 hover:bg-red-500 transition-colors"></div>
-            <div className="w-3 h-3 rounded-full bg-stone-700 hover:bg-yellow-500 transition-colors"></div>
-            <div className="w-3 h-3 rounded-full bg-stone-700 hover:bg-green-500 transition-colors"></div>
-            <div className="mx-auto text-xs font-mono text-stone-500 flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
-              painel-admin.tsx
+          {/* Card Flutuante 1 */}
+          <div className={`absolute -left-6 md:-left-12 top-10 backdrop-blur-md border p-4 rounded-xl shadow-2xl hidden sm:flex items-center gap-3 z-20 ${
+            darkMode ? 'bg-[#180c10]/90 border-brand-border text-white' : 'bg-white/90 border-slate-200 text-slate-900'
+          }`}>
+            <div className="p-2.5 rounded-lg bg-[#ff0055]/10 text-[#ff0055]">
+              <Users size={20} />
+            </div>
+            <div className="text-left">
+              <p className="text-xs text-slate-400 font-mono">Membros Ativos</p>
+              <p className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>+1.250 devs</p>
             </div>
           </div>
 
-          {/* Conteúdo da Demonstração */}
-          <div className="flex-1 p-6 font-mono text-sm text-stone-300 overflow-hidden flex flex-col gap-2">
-            <p><span className="text-purple-400">import</span> &#123; <span className="text-yellow-200">Article</span> &#125; <span className="text-purple-400">from</span> <span className="text-green-300">'@/types'</span>;</p>
-            <p className="mt-4"><span className="text-purple-400">const</span> <span className="text-blue-400">draft</span> = &#123;</p>
-            <p className="ml-4">title: <span className="text-green-300">'Integrando React e Tailwind'</span>,</p>
-            <p className="ml-4">status: <span className="text-rose-400">'in-progress'</span>,</p>
-            <p className="ml-4">metrics: &#123; <span className="text-stone-500">/* calculando */</span> &#125;</p>
-            <p>&#125;;</p>
-            
-            {/* Cursor piscando animado */}
-            <p className="mt-2 text-rose-400 animate-pulse">_</p>
+          {/* Card Flutuante 2 */}
+          <div className={`absolute -right-6 md:-right-12 bottom-12 backdrop-blur-md border p-4 rounded-xl shadow-2xl hidden sm:flex items-center gap-3 z-20 ${
+            darkMode ? 'bg-[#180c10]/90 border-brand-border text-white' : 'bg-white/90 border-slate-200 text-slate-900'
+          }`}>
+            <div className="p-2.5 rounded-lg bg-cyan-400/10 text-cyan-400">
+              <BookOpen size={20} />
+            </div>
+            <div className="text-left">
+              <p className="text-xs text-slate-400 font-mono">Artigos & Cases</p>
+              <p className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>Publicação Semanal</p>
+            </div>
           </div>
-          
+
+          {/* Janela de Código */}
+          <div className={`border rounded-xl overflow-hidden shadow-2xl relative z-10 text-left ${
+            darkMode ? 'bg-[#180c10] border-brand-border' : 'bg-white border-slate-200 shadow-slate-300'
+          }`}>
+            <div className={`px-4 py-3 border-b flex items-center justify-between ${
+              darkMode ? 'bg-[#100508] border-brand-border' : 'bg-slate-100 border-slate-200'
+            }`}>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+              </div>
+              <span className="text-xs font-mono text-slate-500">painel-admin.tsx</span>
+              <div className="w-10"></div>
+            </div>
+
+            <div className="p-6 font-mono text-xs md:text-sm overflow-x-auto leading-relaxed">
+              <p><span className="text-purple-400">import</span> &#123; <span className="text-yellow-500">Article</span> &#125; <span className="text-purple-400">from</span> <span className="text-green-600">'@/types'</span>;</p>
+              <br />
+              <p><span className="text-purple-400">const</span> <span className="text-cyan-600">draft</span> = &#123;</p>
+              <p className="pl-4">title: <span className="text-green-600">'Integrando React e Tailwind'</span>,</p>
+              <p className="pl-4">status: <span className="text-[#ff0055]">'in-progress'</span>,</p>
+              <p className="pl-4">metrics: &#123; <span className="text-slate-400">/* calculando */</span> &#125;</p>
+              <p>&#125;;</p>
+              <p className="text-[#ff0055] mt-2 animate-pulse">_</p>
+            </div>
+          </div>
+
         </div>
+
       </div>
-      
     </section>
   );
 }
