@@ -5,6 +5,7 @@ import { HomePage } from './pages/HomePage';
 import { ArticlesPage } from './pages/ArticlesPage';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { EditorPage } from './pages/EditorPage';
 
 export function App() {
   return (
@@ -23,8 +24,8 @@ export function App() {
           {/* Rotas Protegidas (Dashboard & Área Logada) */}
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dashboard/perfil" element={<div>Configurações de Perfil (em breve)</div>} />
-          <Route path="/dashboard/novo-artigo" element={<div>Criar Artigo (em breve)</div>} />
-          <Route path="/dashboard/artigos/:id/editar" element={<div>Editar Artigo (em breve)</div>} />
+          <Route path="/dashboard/novo-artigo" element={<EditorPage />} />
+          <Route path="/dashboard/artigos/:id/editar" element={<EditorPage />} />
         </Routes>
       </main>
 
