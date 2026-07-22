@@ -23,8 +23,7 @@ export function DashboardPage() {
   const fetchUserArticles = async () => {
     try {
       const token = localStorage.getItem('@TechBlog:token');
-      // Busca os artigos do usuário logado
-      const response = await api.get('/articles', {
+      const response = await api.get('/articles/me', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setArticles(response.data);
@@ -43,7 +42,6 @@ export function DashboardPage() {
       await api.delete(`/articles/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      // Remove da lista visual
       setArticles(articles.filter(article => article.id !== id));
       alert('Artigo excluído com sucesso!');
     } catch (error) {
@@ -51,6 +49,10 @@ export function DashboardPage() {
       alert('Erro ao excluir o artigo.');
     }
   };
+
+  // 1. Calculando a soma total das métricas dinamicamente
+  const totalViews = articles.reduce((acc, article) => acc + (article.views || 0), 0);
+  const totalLikes = articles.reduce((acc, article) => acc + (article.likes || 0), 0);
 
   return (
     <div className="w-full max-w-6xl mx-auto px-6 py-10 flex-1 flex flex-col">
@@ -68,7 +70,7 @@ export function DashboardPage() {
         </Link>
       </div>
 
-      {/* Cards de Métricas (Exemplo estático ou dinâmico) */}
+      {/* Cards de Métricas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
         <div className="bg-white dark:bg-[#100508] border border-slate-200 dark:border-brand-border p-6 rounded-2xl">
           <div className="text-xs font-mono text-slate-400 mb-1">Total de Artigos</div>
@@ -76,11 +78,13 @@ export function DashboardPage() {
         </div>
         <div className="bg-white dark:bg-[#100508] border border-slate-200 dark:border-brand-border p-6 rounded-2xl">
           <div className="text-xs font-mono text-slate-400 mb-1">Visualizações</div>
-          <div className="text-3xl font-black text-slate-900 dark:text-white">1,276</div>
+          {/* 2. Usando a variável calculada */}
+          <div className="text-3xl font-black text-slate-900 dark:text-white">{totalViews}</div>
         </div>
         <div className="bg-white dark:bg-[#100508] border border-slate-200 dark:border-brand-border p-6 rounded-2xl">
           <div className="text-xs font-mono text-slate-400 mb-1">Curtidas Recebidas</div>
-          <div className="text-3xl font-black text-slate-900 dark:text-white">194</div>
+          {/* 2. Usando a variável calculada */}
+          <div className="text-3xl font-black text-slate-900 dark:text-white">{totalLikes}</div>
         </div>
       </div>
 

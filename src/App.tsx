@@ -26,10 +26,11 @@ export function App() {
           <Route path="/cadastro" element={<AuthPage initialMode="register" />} />
 
           {/* Rotas Protegidas (Dashboard & Área Logada) */}
+          <Route path="/perfil" element={<ProfileSettingsPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dashboard/perfil" element={<ProfileSettingsPage />} />
           <Route path="/dashboard/novo-artigo" element={<EditorPage />} />
-          <Route path="/dashboard/artigos/:id/editar" element={<EditorPage />} />
+          <Route path="/dashboard/editar/:id" element={<EditorPage />} />
           <Route path="/dashboard/novo-artigo" element={<CreateArticlePage />} />
         </Routes>
       </main>

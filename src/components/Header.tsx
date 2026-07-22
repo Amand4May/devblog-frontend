@@ -10,14 +10,19 @@ export function Header() {
   const navigate = useNavigate();
   
   const isAuthenticated = !!localStorage.getItem('@TechBlog:token'); 
-  const userData = localStorage.getItem('@TechBlog:user');
-  const user = userData ? JSON.parse(userData) : null;
+  
+  // Transformamos o 'user' em um estado para a tela poder reagir e atualizar sozinha!
+  const [user, setUser] = useState(() => {
+    const userData = localStorage.getItem('@TechBlog:user');
+    return userData ? JSON.parse(userData) : null;
+  });
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // Estado do menu mobile
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Escuta os cliques fora do dropdown para fechá-lo
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -32,6 +37,17 @@ export function Header() {
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
+
+  // NOVO: Este Hook escuta aquele "aviso" que mandamos do ProfileSettingsPage para atualizar a foto na hora!
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const userData = localStorage.getItem('@TechBlog:user');
+      setUser(userData ? JSON.parse(userData) : null);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('@TechBlog:token'); 
@@ -99,7 +115,11 @@ export function Header() {
                   className="flex items-center gap-3 p-1 pr-3 rounded-full border transition-colors hover:bg-slate-50 bg-white border-slate-200 dark:bg-[#100508] dark:border-brand-border dark:hover:bg-[#1a0f14] cursor-pointer"
                 >
                   <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 dark:border-brand-border bg-slate-100 dark:bg-brand-bg">
-                    <img src="https://github.com/shadcn.png" alt="Avatar" className="w-full h-full object-cover" />
+                    <img 
+                      src={user?.avatar || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"} 
+                      alt="Avatar" 
+                      className="w-full h-full object-cover" 
+                    />
                   </div>
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                     {user?.name || 'Usuário'}
@@ -172,7 +192,7 @@ export function Header() {
 
       </div>
 
-      {/* Menu Dropdown Mobile (Aparece quando clica no sanduíche) */}
+      {/* Menu Dropdown Mobile */}
       {isMobileMenuOpen && (
         <div className="md:hidden border-b border-slate-200 dark:border-brand-border bg-white dark:bg-[#0f0709] px-6 py-6 space-y-4 shadow-xl">
           <nav className="flex flex-col space-y-3">

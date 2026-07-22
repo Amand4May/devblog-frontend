@@ -17,16 +17,30 @@ export function EditorPage() {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // 1. O useEffect agora busca os dados reais do banco de dados!
   useEffect(() => {
     if (isEditing) {
-      // Se estiver editando, você pode buscar os dados do artigo aqui se quiser
-      setTitle('Integrando IoT com React: O caso prático do controle via Web');
-      setCategory('Desenvolvimento Web');
-      setExcerpt('Como arquitetar o front-end perfeito para se comunicar em tempo real com microcontroladores ESP32 e criar interfaces responsivas.');
-      setImageUrl('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600&auto=format&fit=crop');
-      setContent('Aqui entraria o conteúdo completo do artigo...');
+      setLoading(true); // Mostra o status de carregamento no botão
+      
+      api.get(`/articles/${id}`)
+        .then(response => {
+          const article = response.data;
+          // Preenche os inputs com os dados que vieram do banco
+          setTitle(article.title || '');
+          setCategory(article.category || 'Desenvolvimento Web');
+          setExcerpt(article.excerpt || ''); // Se seu banco não tiver excerpt, pode adaptar aqui
+          setImageUrl(article.imageUrl || '');
+          setContent(article.content || '');
+        })
+        .catch(error => {
+          console.error('Erro ao carregar o artigo para edição:', error);
+          alert('Erro ao carregar os dados do artigo. Verifique se ele existe.');
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     }
-  }, [isEditing]);
+  }, [isEditing, id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +110,7 @@ export function EditorPage() {
           className="bg-[#ff0055] hover:bg-[#e0004c] text-white px-6 py-2.5 rounded-xl font-bold shadow-[0_0_15px_rgba(255,0,85,0.3)] transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} 
-          {loading ? 'Salvando...' : 'Publicar'}
+          {loading ? 'Processando...' : 'Publicar'}
         </button>
       </div>
 

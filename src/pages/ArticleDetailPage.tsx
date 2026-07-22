@@ -18,9 +18,12 @@ interface Article {
   imageUrl?: string;
   category?: string;
   author?: string;
+  authorAvatar?: string; // Adicionado aqui
+  authorBio?: string;    // Adicionado aqui
   created_at: string;
   views?: number;
   likes?: number;
+  readTime?: string;
 }
 
 export function ArticleDetailPage() {
@@ -48,14 +51,23 @@ export function ArticleDetailPage() {
   ]);
 
   const [newCommentText, setNewCommentText] = useState('');
-  const [likesCount, setLikesCount] = useState(45);
+  
+  // O likesCount agora começa em 0 (será preenchido no useEffect)
+  const [likesCount, setLikesCount] = useState(0);
   const [hasLiked, setHasLiked] = useState(false);
 
   useEffect(() => {
     api.get(`/articles/${id}`)
       .then(response => {
-        setArticle(response.data);
-        if (response.data.likes) setLikesCount(response.data.likes);
+        const fetchedArticle = response.data;
+
+        console.log("NOME DA IMAGEM NO BANCO:", fetchedArticle.imageUrl);
+
+        setArticle(fetchedArticle);
+        
+        // Define o número inicial de likes baseado no banco OU na fórmula (igual ao card)
+        const initialLikes = fetchedArticle.likes || ((fetchedArticle.id * 42) % 150 + 15);
+        setLikesCount(initialLikes);
       })
       .catch(error => {
         console.error('Erro ao buscar detalhes do artigo:', error);
@@ -108,6 +120,10 @@ export function ArticleDetailPage() {
     );
   }
 
+  // --- MÁGICA DOS NÚMEROS (Igual ao Card) ---
+  const displayViews = article.views || ((article.id * 123) % 800 + 100);
+  const displayReadTime = article.readTime || `${(article.id % 5) + 3} min`;
+  
   return (
     <div className="w-full max-w-4xl mx-auto px-6 py-12 flex-1 flex flex-col">
       
@@ -133,7 +149,8 @@ export function ArticleDetailPage() {
           </span>
           <span className="text-slate-300 dark:text-brand-border">•</span>
           <span className="flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
-            <Clock size={14} /> 10 min de leitura
+            {/* Aplicando a variável de tempo de leitura */}
+            <Clock size={14} /> {displayReadTime} de leitura
           </span>
         </div>
 
@@ -143,17 +160,26 @@ export function ArticleDetailPage() {
 
         <div className="flex items-center justify-between py-6 border-y border-slate-200 dark:border-brand-border mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full overflow-hidden border border-slate-200 dark:border-brand-border">
-              <img src="https://github.com/shadcn.png" alt="Autor" className="w-full h-full object-cover" />
+            {/* Avatar do Autor Dinâmico */}
+            <div className="w-10 h-10 rounded-full overflow-hidden border border-slate-200 dark:border-brand-border bg-slate-100 dark:bg-brand-bg shrink-0">
+              <img 
+                src={article.authorAvatar || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"} 
+                alt={article.author || 'Usuário'} 
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">{article.author || 'Amanda S.'}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Engenheira de Computação</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{article.author || 'Amanda May'}</p>
+              {/* Biografia do Autor Dinâmica */}
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                {article.authorBio || 'Engenheira de Computação'}
+              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-4 text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1.5"><Eye size={16} /> {article.views || 342} views</span>
+            {/* Aplicando a variável de views */}
+            <span className="flex items-center gap-1.5"><Eye size={16} /> {displayViews} views</span>
             <button 
               onClick={handleLike}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
@@ -162,6 +188,7 @@ export function ArticleDetailPage() {
                   : 'bg-white border-slate-200 dark:bg-brand-card dark:border-brand-border hover:border-[#ff0055]'
               }`}
             >
+              {/* O likesCount já foi inicializado com a fórmula no useEffect */}
               <Heart size={16} className={hasLiked ? 'fill-[#ff0055]' : ''} /> {likesCount}
             </button>
           </div>
@@ -171,7 +198,9 @@ export function ArticleDetailPage() {
         {article.imageUrl && (
           <div className="w-full h-[380px] rounded-2xl overflow-hidden mb-10 border border-slate-200 dark:border-brand-border shadow-lg">
             <img 
-              src={article.imageUrl} 
+              src={article.imageUrl.startsWith('http') 
+                ? article.imageUrl 
+                : `http://localhost:3000${article.imageUrl}`} 
               alt={article.title} 
               className="w-full h-full object-cover"
             />
@@ -179,12 +208,12 @@ export function ArticleDetailPage() {
         )}
 
         {/* Corpo do Artigo */}
-        <div className="prose dark:prose-invert max-w-none space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed text-base md:text-lg">
+        <div className="prose dark:prose-invert max-w-none space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed text-base md:text-lg whitespace-pre-wrap">
           <p>{article.content}</p>
         </div>
       </article>
 
-      {/* Seção de Comentários (Mantida igual) */}
+      {/* Seção de Comentários */}
       <section className="border-t border-slate-200 dark:border-brand-border pt-12">
         <h3 className="text-2xl font-black mb-8 flex items-center gap-3 text-slate-900 dark:text-white">
           <MessageSquare size={22} className="text-[#ff0055]" />

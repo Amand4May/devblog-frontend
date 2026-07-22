@@ -32,20 +32,23 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
     try {
       if (isLogin) {
         // Dispara o POST para a rota de login do back-end
-        const response = await api.post('/login', { email, password });
+        const response = await api.post('/users/login', { email, password });
         
         // Pega o token da resposta
         const { token, user } = response.data;
         
-        // Salva o token no navegador para as próximas requisições
+        // Salva o token e o usuário no navegador
         localStorage.setItem('@TechBlog:token', token);
         localStorage.setItem('@TechBlog:user', JSON.stringify(user));
+        
+        // 🚀 AVISA O HEADER INSTANTANEAMENTE PARA TROCAR A FOTO E O NOME
+        window.dispatchEvent(new Event("storage"));
         
         // Redireciona para a área logada
         navigate('/dashboard');
       } else {
         // Dispara o POST para a rota de cadastro
-        await api.post('/register', { name, email, password });
+        await api.post('/users/register', { name, email, password });
         
         alert('Cadastro realizado com sucesso! Faça seu login.');
         setIsLogin(true); // Retorna para a aba de login
@@ -145,33 +148,26 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
           </div>
 
           <div className="space-y-1.5">
-  <label className="text-xs font-mono block text-slate-500 dark:text-slate-400">Senha</label>
-  <div className="relative">
-    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-    <input 
-      type={showPassword ? 'text' : 'password'} 
-      value={password}
-      onChange={(e) => setPassword(e.target.value)}
-      placeholder="********" 
-      // Repare que mudei o pr-4 para pr-12 para o texto não ficar embaixo do ícone
-      className="w-full border rounded-xl pl-11 pr-12 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 dark:bg-brand-bg dark:border-brand-border dark:text-white dark:placeholder-slate-600"
-      required 
-    />
-    <button
-      type="button"
-      onClick={() => setShowPassword(!showPassword)}
-      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#ff0055] transition-colors focus:outline-none cursor-pointer"
-    >
-      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-    </button>
-  </div>
-</div>
-
-          {isLogin && (
-            <div className="flex justify-end text-xs pt-1">
-              <a href="#" className="text-[#ff3377] hover:underline font-mono">Esqueceu a senha?</a>
+            <label className="text-xs font-mono block text-slate-500 dark:text-slate-400">Senha</label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <input 
+                type={showPassword ? 'text' : 'password'} 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="********" 
+                className="w-full border rounded-xl pl-11 pr-12 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 dark:bg-brand-bg dark:border-brand-border dark:text-white dark:placeholder-slate-600"
+                required 
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#ff0055] transition-colors focus:outline-none cursor-pointer"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
-          )}
+          </div>
 
           <div className="pt-2">
             <button 
