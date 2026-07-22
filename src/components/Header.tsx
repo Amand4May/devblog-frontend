@@ -1,15 +1,21 @@
 import { useState, useRef, useEffect } from 'react';
-import { Search, Moon, Sun, Menu, LogIn, UserPlus, LayoutDashboard, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { Moon, Sun, Menu, LogIn, UserPlus, LayoutDashboard, Settings, LogOut, ChevronDown } from 'lucide-react';
 import { Logo } from './Logo';
 import { useTheme } from '../contexts/ThemeContext';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 export function Header() {
   const { isDark, toggleTheme } = useTheme();
-  const location = useLocation();
+  const location = useLocation(); 
+  const navigate = useNavigate();
   
-  // Estado simulado: mude para false para ver os botões de Login/Cadastro novamente
-  const [isLoggedIn, setIsLoggedIn] = useState(true); 
+  // Verifica se o token existe no LocalStorage para definir se está logado
+  const isAuthenticated = !!localStorage.getItem('@TechBlog:token'); 
+
+  // Pega os dados do usuário salvos no navegador
+  const userData = localStorage.getItem('@TechBlog:user');
+  const user = userData ? JSON.parse(userData) : null;
+  
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   
   // Referência para fechar o menu ao clicar fora dele
@@ -24,6 +30,14 @@ export function Header() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Função real de logout
+  const handleLogout = () => {
+    localStorage.removeItem('@TechBlog:token'); 
+    localStorage.removeItem('@TechBlog:user'); // Limpa os dados ao sair
+    setIsDropdownOpen(false); 
+    navigate('/'); 
+  };
 
   return (
     <header className="w-full border-b sticky top-0 z-50 transition-colors bg-white border-slate-200 dark:bg-[#0f0709] dark:border-brand-border">
@@ -57,14 +71,11 @@ export function Header() {
             >
               {isDark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <button className="p-2 rounded-lg transition-colors text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-brand-card cursor-pointer">
-              <Search size={18} />
-            </button>
           </div>
 
           {/* Área de Autenticação / Perfil */}
           <div className="flex items-center gap-3">
-            {!isLoggedIn ? (
+            {!isAuthenticated ? (
               <>
                 <Link 
                   to="/login"
@@ -81,7 +92,7 @@ export function Header() {
               </>
             ) : (
               <div className="relative" ref={dropdownRef}>
-                {/* Botão do Avatar */}
+                {/* Botão do Avatar (Aqui estava o primeiro Amanda S.) */}
                 <button 
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   className="flex items-center gap-3 p-1 pr-3 rounded-full border transition-colors hover:bg-slate-50 bg-white border-slate-200 dark:bg-[#100508] dark:border-brand-border dark:hover:bg-[#1a0f14] cursor-pointer"
@@ -90,7 +101,7 @@ export function Header() {
                     <img src="https://github.com/shadcn.png" alt="Avatar" className="w-full h-full object-cover" />
                   </div>
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    Amanda S.
+                    {user?.name || 'Usuário'}
                   </span>
                   <ChevronDown size={14} className={`text-slate-500 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -99,8 +110,9 @@ export function Header() {
                 {isDropdownOpen && (
                   <div className="absolute right-0 mt-3 w-56 rounded-xl border shadow-2xl overflow-hidden bg-white border-slate-200 dark:bg-[#180c10] dark:border-brand-border">
                     <div className="p-4 border-b border-slate-100 dark:border-brand-border/50">
-                      <p className="text-sm font-bold text-slate-900 dark:text-white">Amanda S.</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono truncate">amanda.sato@exemplo.com</p>
+                      {/* Aqui estava o segundo Amanda S. e o e-mail fixo */}
+                      <p className="text-sm font-bold text-slate-900 dark:text-white">{user?.name || 'Usuário'}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono truncate">{user?.email || 'email@exemplo.com'}</p>
                     </div>
                     
                     <div className="p-2 flex flex-col gap-1">
@@ -122,10 +134,7 @@ export function Header() {
                     
                     <div className="p-2 border-t border-slate-100 dark:border-brand-border/50">
                       <button 
-                        onClick={() => {
-                          setIsLoggedIn(false);
-                          setIsDropdownOpen(false);
-                        }}
+                        onClick={handleLogout}
                         className="flex w-full items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
                       >
                         <LogOut size={16} /> Sair da conta
