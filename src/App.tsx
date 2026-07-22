@@ -8,6 +8,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { EditorPage } from './pages/EditorPage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
+import { CreateArticlePage } from './pages/CreateArticle';
 
 export function App() {
   return (
@@ -29,6 +30,7 @@ export function App() {
           <Route path="/dashboard/perfil" element={<ProfileSettingsPage />} />
           <Route path="/dashboard/novo-artigo" element={<EditorPage />} />
           <Route path="/dashboard/artigos/:id/editar" element={<EditorPage />} />
+          <Route path="/dashboard/novo-artigo" element={<CreateArticlePage />} />
         </Routes>
       </main>
 

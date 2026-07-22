@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Moon, Sun, Menu, LogIn, UserPlus, LayoutDashboard, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { Moon, Sun, Menu, X, LogIn, UserPlus, LayoutDashboard, Settings, LogOut, ChevronDown, PlusCircle } from 'lucide-react';
 import { Logo } from './Logo';
 import { useTheme } from '../contexts/ThemeContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -9,16 +9,13 @@ export function Header() {
   const location = useLocation(); 
   const navigate = useNavigate();
   
-  // Verifica se o token existe no LocalStorage para definir se está logado
   const isAuthenticated = !!localStorage.getItem('@TechBlog:token'); 
-
-  // Pega os dados do usuário salvos no navegador
   const userData = localStorage.getItem('@TechBlog:user');
   const user = userData ? JSON.parse(userData) : null;
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // Estado do menu mobile
   
-  // Referência para fechar o menu ao clicar fora dele
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,11 +28,16 @@ export function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Função real de logout
+  // Fecha o menu mobile sempre que trocar de rota
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+
   const handleLogout = () => {
     localStorage.removeItem('@TechBlog:token'); 
-    localStorage.removeItem('@TechBlog:user'); // Limpa os dados ao sair
+    localStorage.removeItem('@TechBlog:user'); 
     setIsDropdownOpen(false); 
+    setIsMobileMenuOpen(false);
     navigate('/'); 
   };
 
@@ -73,7 +75,7 @@ export function Header() {
             </button>
           </div>
 
-          {/* Área de Autenticação / Perfil */}
+          {/* Área de Autenticação / Perfil (Desktop) */}
           <div className="flex items-center gap-3">
             {!isAuthenticated ? (
               <>
@@ -92,7 +94,6 @@ export function Header() {
               </>
             ) : (
               <div className="relative" ref={dropdownRef}>
-                {/* Botão do Avatar (Aqui estava o primeiro Amanda S.) */}
                 <button 
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   className="flex items-center gap-3 p-1 pr-3 rounded-full border transition-colors hover:bg-slate-50 bg-white border-slate-200 dark:bg-[#100508] dark:border-brand-border dark:hover:bg-[#1a0f14] cursor-pointer"
@@ -106,11 +107,9 @@ export function Header() {
                   <ChevronDown size={14} className={`text-slate-500 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
-                {/* Dropdown Menu */}
                 {isDropdownOpen && (
                   <div className="absolute right-0 mt-3 w-56 rounded-xl border shadow-2xl overflow-hidden bg-white border-slate-200 dark:bg-[#180c10] dark:border-brand-border">
                     <div className="p-4 border-b border-slate-100 dark:border-brand-border/50">
-                      {/* Aqui estava o segundo Amanda S. e o e-mail fixo */}
                       <p className="text-sm font-bold text-slate-900 dark:text-white">{user?.name || 'Usuário'}</p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono truncate">{user?.email || 'email@exemplo.com'}</p>
                     </div>
@@ -122,6 +121,13 @@ export function Header() {
                         className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-[#25131a]"
                       >
                         <LayoutDashboard size={16} /> Meu Dashboard
+                      </Link>
+                      <Link 
+                        to="/dashboard/novo-artigo"
+                        onClick={() => setIsDropdownOpen(false)}
+                        className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-[#25131a]"
+                      >
+                        <PlusCircle size={16} /> Novo Artigo
                       </Link>
                       <Link 
                         to="/dashboard/perfil"
@@ -147,12 +153,88 @@ export function Header() {
           </div>
         </nav>
 
-        {/* Menu Mobile */}
-        <button className="md:hidden p-2 text-slate-600 dark:text-slate-300">
-          <Menu size={24} />
-        </button>
+        {/* Controles Mobile (Tema + Botão Sanduíche) */}
+        <div className="flex items-center gap-2 md:hidden">
+          <button 
+            onClick={toggleTheme} 
+            className="p-2 rounded-lg transition-colors text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-brand-card cursor-pointer"
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          
+          <button 
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-brand-card cursor-pointer"
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
 
       </div>
+
+      {/* Menu Dropdown Mobile (Aparece quando clica no sanduíche) */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden border-b border-slate-200 dark:border-brand-border bg-white dark:bg-[#0f0709] px-6 py-6 space-y-4 shadow-xl">
+          <nav className="flex flex-col space-y-3">
+            <Link 
+              to="/" 
+              className={`text-base font-medium py-2 transition-colors ${location.pathname === '/' ? 'text-[#ff0055]' : 'text-slate-600 dark:text-slate-300'}`}
+            >
+              Home
+            </Link>
+            <Link 
+              to="/artigos" 
+              className={`text-base font-medium py-2 transition-colors ${location.pathname === '/artigos' ? 'text-[#ff0055]' : 'text-slate-600 dark:text-slate-300'}`}
+            >
+              Artigos
+            </Link>
+          </nav>
+
+          <div className="pt-4 border-t border-slate-100 dark:border-brand-border/50 flex flex-col gap-3">
+            {!isAuthenticated ? (
+              <>
+                <Link 
+                  to="/login"
+                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-slate-300 dark:border-brand-border text-sm font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  <LogIn size={16} /> Entrar
+                </Link>
+                <Link 
+                  to="/cadastro"
+                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#ff0055] text-white text-sm font-bold shadow-[0_0_12px_rgba(255,0,85,0.4)]"
+                >
+                  <UserPlus size={16} /> Cadastrar
+                </Link>
+              </>
+            ) : (
+              <div className="space-y-3">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-brand-card border border-slate-200 dark:border-brand-border">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">{user?.name || 'Usuário'}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono truncate">{user?.email}</p>
+                </div>
+                <Link 
+                  to="/dashboard"
+                  className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-brand-card"
+                >
+                  <LayoutDashboard size={16} /> Meu Dashboard
+                </Link>
+                <Link 
+                  to="/dashboard/perfil"
+                  className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-brand-card"
+                >
+                  <Settings size={16} /> Configurações de Perfil
+                </Link>
+                <button 
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
+                >
+                  <LogOut size={16} /> Sair da conta
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

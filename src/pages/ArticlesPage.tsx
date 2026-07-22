@@ -1,23 +1,34 @@
-import { useState, useMemo } from 'react';
-import { Search, Grid, List, Filter } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Search, Grid, List, Filter, Loader2 } from 'lucide-react';
 import { ArticleCard } from '../components/ArticleCard';
 import type { Article } from '../types/article';
-
-const mockArticles: Article[] = [
-  { id: '1', category: 'Desenvolvimento Web', title: 'Integrando IoT com React: O caso prático do controle via Web', excerpt: 'Como arquitetar o front-end perfeito para se comunicar em tempo real com microcontroladores ESP32 e criar interfaces responsivas.', date: '21 Jul 2026', imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600&auto=format&fit=crop', author: 'Amanda S.', readTime: '12 min', views: 342, likes: 45 },
-  { id: '2', category: 'Engenharia Automotiva', title: 'O desafio da calibração de sensores em chicotes elétricos', excerpt: 'Relatos práticos sobre montagem de chicotes e confiabilidade de telemetria em veículos de competição da Fórmula SAE.', date: '18 Jul 2026', imageUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=600&auto=format&fit=crop', author: 'Amanda S.', readTime: '8 min', views: 215, likes: 32 },
-  { id: '3', category: 'Back-office & Dados', title: 'Automatizando manipulação de dados pesados usando SQL e VBA', excerpt: 'Estratégias de back-office para otimizar processos logísticos e manipulação de planilhas complexas com alta performance.', date: '15 Jul 2026', imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600&auto=format&fit=crop', author: 'Amanda S.', readTime: '15 min', views: 189, likes: 28 },
-  { id: '4', category: 'IoT & Hardware', title: 'Desenvolvendo SmartBite: O alimentador pet com IoT', excerpt: 'Bastidores da criação do projeto integrado com ESP32 e modelagem 3D focada em integração eletrônica.', date: '10 Jun 2026', imageUrl: 'https://images.unsplash.com/photo-1555664400-9118e478546b?q=80&w=600&auto=format&fit=crop', author: 'Amanda S.', readTime: '10 min', views: 530, likes: 89 },
-];
+import { api } from '../services/api';
 
 export function ArticlesPage() {
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list'); // Deixei 'list' como padrão para já ver o visual novo
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
+  useEffect(() => {
+    fetchArticles();
+  }, []);
+
+  const fetchArticles = async () => {
+    try {
+      const response = await api.get('/articles');
+      setArticles(response.data);
+    } catch (error) {
+      console.error('Erro ao buscar artigos públicos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Lógica Funcional: Filtra os artigos baseados na busca E na categoria selecionada
   const filteredArticles = useMemo(() => {
-    return mockArticles.filter(article => {
+    return articles.filter(article => {
       const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
                             article.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
       
@@ -26,7 +37,15 @@ export function ArticlesPage() {
 
       return matchesSearch && matchesCategory;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [articles, searchQuery, selectedCategory]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-32 flex-1">
+        <Loader2 className="animate-spin text-[#ff0055]" size={36} />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-7xl mx-auto px-6 py-12">
@@ -109,7 +128,7 @@ export function ArticlesPage() {
       ) : (
         <div className="text-center py-20">
           <p className="text-slate-500 dark:text-slate-400 text-lg">Nenhum artigo encontrado para a sua busca.</p>
-          <button onClick={() => {setSearchQuery(''); setSelectedCategory('all')}} className="mt-4 text-[#ff0055] hover:underline font-medium">Limpar filtros</button>
+          <button onClick={() => {setSearchQuery(''); setSelectedCategory('all')}} className="mt-4 text-[#ff0055] hover:underline font-medium cursor-pointer">Limpar filtros</button>
         </div>
       )}
       
