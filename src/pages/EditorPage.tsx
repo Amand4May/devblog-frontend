@@ -1,39 +1,85 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Save, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Save, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { api } from '../services/api';
 
 export function EditorPage() {
-  const { id } = useParams(); // Se tiver ID, estamos no modo de Edição
+  const { id } = useParams(); 
   const navigate = useNavigate();
   const isEditing = !!id;
 
-  // Estados do formulário
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Desenvolvimento Web');
   const [excerpt, setExcerpt] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [content, setContent] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  // Simulando o carregamento de dados se for modo de edição
   useEffect(() => {
     if (isEditing) {
-      // Em um app real, aqui faríamos um fetch() para o back-end usando o ID
-      setTitle('Integrando IoT com React: O caso prático do controle via Web');
-      setCategory('Desenvolvimento Web');
-      setExcerpt('Como arquitetar o front-end perfeito para se comunicar em tempo real com microcontroladores ESP32 e criar interfaces responsivas.');
-      setImageUrl('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600&auto=format&fit=crop');
-      setContent('Aqui entraria o conteúdo completo do artigo em Markdown ou HTML...');
+      setLoading(true); 
+      
+      api.get(`/articles/${id}`)
+        .then(response => {
+          const article = response.data;
+          setTitle(article.title || '');
+          setCategory(article.category || 'Desenvolvimento Web');
+          setExcerpt(article.excerpt || ''); 
+          setImageUrl(article.imageUrl || '');
+          setContent(article.content || '');
+        })
+        .catch(error => {
+          console.error('Erro ao carregar o artigo para edição:', error);
+          alert('Erro ao carregar os dados do artigo. Verifique se ele existe.');
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     }
-  }, [isEditing]);
+  }, [isEditing, id]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Aqui enviaremos os dados para o back-end futuramente
-    console.log('Salvando artigo:', { title, category, excerpt, imageUrl, content });
-    
-    // Simula salvamento e volta pro dashboard
-    alert(isEditing ? 'Artigo atualizado com sucesso!' : 'Artigo criado com sucesso!');
-    navigate('/dashboard');
+    setLoading(true);
+
+    try {
+      const token = localStorage.getItem('@TechBlog:token'); 
+
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('content', content);
+      if (category) formData.append('category', category);
+      if (excerpt) formData.append('excerpt', excerpt);
+      
+      if (imageFile) {
+        formData.append('image', imageFile);
+      } else if (imageUrl) {
+        formData.append('imageUrl', imageUrl);
+      }
+
+      if (isEditing) {
+        await api.put(`/articles/${id}`, { title, content, category, excerpt }, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        alert('Artigo atualizado com sucesso!');
+      } else {
+        await api.post('/articles', formData, {
+          headers: { 
+            'Content-Type': 'multipart/form-data',
+            Authorization: `Bearer ${token}` 
+          }
+        });
+        alert('Artigo criado com sucesso!');
+      }
+
+      navigate('/dashboard');
+    } catch (error: any) {
+      console.error('Erro ao salvar artigo:', error);
+      alert(`Erro ao salvar: ${error.response?.data?.error || error.message}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,10 +100,13 @@ export function EditorPage() {
         </div>
         
         <button 
+          type="button"
           onClick={handleSubmit}
-          className="bg-[#ff0055] hover:bg-[#e0004c] text-white px-6 py-2.5 rounded-xl font-bold shadow-[0_0_15px_rgba(255,0,85,0.3)] transition-all flex items-center gap-2 cursor-pointer"
+          disabled={loading}
+          className="bg-[#ff0055] hover:bg-[#e0004c] text-white px-6 py-2.5 rounded-xl font-bold shadow-[0_0_15px_rgba(255,0,85,0.3)] transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
         >
-          <Save size={18} /> Publicar
+          {loading ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} 
+          {loading ? 'Processando...' : 'Publicar'}
         </button>
       </div>
 
@@ -106,16 +155,28 @@ export function EditorPage() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-mono text-slate-500 dark:text-slate-400">URL da Imagem de Capa</label>
-          <div className="relative">
-            <ImageIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-            <input 
-              type="url" 
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://images.unsplash.com/..." 
-              className="w-full border rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-white border-slate-300 text-slate-900 placeholder-slate-300 dark:bg-[#100508] dark:border-brand-border dark:text-white dark:placeholder-slate-700"
-            />
+          <label className="text-xs font-mono text-slate-500 dark:text-slate-400">URL ou Arquivo da Imagem de Capa</label>
+          <div className="relative flex items-center gap-3">
+            <div className="relative flex-1">
+              <ImageIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <input 
+                type="text" 
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://images.unsplash.com/... ou selecione um arquivo ao lado" 
+                className="w-full border rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-white border-slate-300 text-slate-900 placeholder-slate-300 dark:bg-[#100508] dark:border-brand-border dark:text-white dark:placeholder-slate-700"
+              />
+            </div>
+            <label className="cursor-pointer bg-slate-100 dark:bg-brand-border hover:opacity-80 px-4 py-3 rounded-xl text-xs font-medium text-slate-700 dark:text-white flex items-center gap-2 whitespace-nowrap">
+              <ImageIcon size={16} />
+              {imageFile ? 'Arquivo escolhido' : 'Escolher arquivo'}
+              <input 
+                type="file" 
+                accept="image/*"
+                onChange={(e) => e.target.files && setImageFile(e.target.files[0])}
+                className="hidden"
+              />
+            </label>
           </div>
         </div>
 

@@ -1,11 +1,24 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from './Logo';
 import { useTheme } from '../contexts/ThemeContext';
-import { LogIn, Globe } from 'lucide-react';
+import { LogIn, LayoutDashboard, Globe } from 'lucide-react';
 
 export function Footer() {
   const { isDark } = useTheme();
+  const navigate = useNavigate();
   const currentYear = new Date().getFullYear();
+
+  // Verifica se existe token ativo no navegador
+  const token = localStorage.getItem('@TechBlog:token');
+
+  const handleAuthClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (token) {
+      navigate('/dashboard');
+    } else {
+      navigate('/login');
+    }
+  };
 
   return (
     <footer className="w-full border-t transition-colors bg-white border-slate-200 dark:bg-[#0f0709] dark:border-brand-border relative overflow-hidden">
@@ -62,18 +75,28 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Botão de Acesso / Login */}
-          <div className="bg-slate-50/80 dark:bg-[#180c10]/80 backdrop-blur-sm border border-slate-200 dark:border-brand-border p-6 rounded-2xl flex flex-col gap-3">
+          {/* Botão de Acesso / Login Dinâmico */}
+          <div className="bg-slate-50/80 dark:bg-[#180c10]/80 backdrop-blur-sm border border-slate-200 dark:border-brand-border p-6 rounded-2xl flex flex-col gap-3 min-w-[200px]">
             <div>
               <h5 className="font-bold text-xs uppercase tracking-wider text-slate-900 dark:text-white">Área do Membro</h5>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Entre ou cadastre-se para interagir.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                {token ? 'Você está conectado.' : 'Entre ou cadastre-se para interagir.'}
+              </p>
             </div>
-            <Link 
-              to="/login"
+            <button 
+              onClick={handleAuthClick}
               className="bg-[#ff0055] hover:bg-[#e0004c] text-white px-4 py-2 rounded-xl text-xs font-bold shadow-[0_0_12px_rgba(255,0,85,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer text-center"
             >
-              <LogIn size={14} /> Acessar Conta
-            </Link>
+              {token ? (
+                <>
+                  <LayoutDashboard size={14} /> Acessar Dashboard
+                </>
+              ) : (
+                <>
+                  <LogIn size={14} /> Acessar Conta
+                </>
+              )}
+            </button>
           </div>
         </div>
 
