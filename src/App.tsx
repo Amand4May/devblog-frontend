@@ -7,6 +7,7 @@ import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditorPage } from './pages/EditorPage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
 
 export function App() {
   return (
@@ -19,13 +20,13 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/artigos" element={<ArticlesPage />} />
           <Route path="/artigos/:id" element={<ArticleDetailPage />} />
-      
+
           <Route path="/login" element={<AuthPage initialMode="login" />} />
           <Route path="/cadastro" element={<AuthPage initialMode="register" />} />
 
           {/* Rotas Protegidas (Dashboard & Área Logada) */}
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/dashboard/perfil" element={<div>Configurações de Perfil (em breve)</div>} />
+          <Route path="/dashboard/perfil" element={<ProfileSettingsPage />} />
           <Route path="/dashboard/novo-artigo" element={<EditorPage />} />
           <Route path="/dashboard/artigos/:id/editar" element={<EditorPage />} />
         </Routes>
