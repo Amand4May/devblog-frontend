@@ -2,14 +2,23 @@ import { useState } from 'react';
 import { User, Mail, Image as ImageIcon, Save, Check } from 'lucide-react';
 
 export function ProfileSettingsPage() {
-  const [name, setName] = useState('Amanda S.');
-  const [email, setEmail] = useState('amanda.sato@exemplo.com');
+  const userData = localStorage.getItem('@TechBlog:user');
+  const user = userData ? JSON.parse(userData) : null;
+
+  const [name, setName] = useState(user?.name || '');
+  const [email, setEmail] = useState(user?.email || '');
   const [bio, setBio] = useState('Engenheira de Computação e entusiasta de desenvolvimento web, IoT e sistemas embarcados.');
   const [avatarUrl, setAvatarUrl] = useState('https://github.com/shadcn.png');
   const [saved, setSaved] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (user) {
+      const updatedUser = { ...user, name, email };
+      localStorage.setItem('@TechBlog:user', JSON.stringify(updatedUser));
+    }
+
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   };

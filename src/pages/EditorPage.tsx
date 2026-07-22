@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Save, Image as ImageIcon } from 'lucide-react';
 
 export function EditorPage() {
-  const { id } = useParams(); // Se tiver ID, estamos no modo de Edição
+  const { id } = useParams(); 
   const navigate = useNavigate();
   const isEditing = !!id;
 
@@ -14,10 +14,8 @@ export function EditorPage() {
   const [imageUrl, setImageUrl] = useState('');
   const [content, setContent] = useState('');
 
-  // Simulando o carregamento de dados se for modo de edição
   useEffect(() => {
     if (isEditing) {
-      // Em um app real, aqui faríamos um fetch() para o back-end usando o ID
       setTitle('Integrando IoT com React: O caso prático do controle via Web');
       setCategory('Desenvolvimento Web');
       setExcerpt('Como arquitetar o front-end perfeito para se comunicar em tempo real com microcontroladores ESP32 e criar interfaces responsivas.');
@@ -28,10 +26,8 @@ export function EditorPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Aqui enviaremos os dados para o back-end futuramente
     console.log('Salvando artigo:', { title, category, excerpt, imageUrl, content });
     
-    // Simula salvamento e volta pro dashboard
     alert(isEditing ? 'Artigo atualizado com sucesso!' : 'Artigo criado com sucesso!');
     navigate('/dashboard');
   };
