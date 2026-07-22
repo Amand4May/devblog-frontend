@@ -11,7 +11,7 @@
 Plataforma web full-stack criada para a comunidade de tecnologia, voltada ao compartilhamento de artigos, códigos e notas de engenharia — com foco em performance, boa experiência de uso (UX/UI) e design moderno.
 
 <p align="center">
-  <img src=".github/preview.png" alt="Preview do DevBlog" width="800" />
+  <img src=".github/preview.jng" alt="Preview do DevBlog" width="800" />
 </p>
 
 
