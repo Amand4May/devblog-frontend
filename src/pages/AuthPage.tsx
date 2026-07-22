@@ -41,7 +41,6 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
         localStorage.setItem('@TechBlog:token', token);
         localStorage.setItem('@TechBlog:user', JSON.stringify(user));
         
-        // 🚀 AVISA O HEADER INSTANTANEAMENTE PARA TROCAR A FOTO E O NOME
         window.dispatchEvent(new Event("storage"));
         
         // Redireciona para a área logada
@@ -51,11 +50,10 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
         await api.post('/users/register', { name, email, password });
         
         alert('Cadastro realizado com sucesso! Faça seu login.');
-        setIsLogin(true); // Retorna para a aba de login
-        setPassword(''); // Limpa a senha por segurança
+        setIsLogin(true); 
+        setPassword(''); 
       }
     } catch (err: any) {
-      // Pega a mensagem de erro que o back-end enviou ou mostra erro genérico
       setError(err.response?.data?.error || 'Ocorreu um erro ao conectar com o servidor.');
     } finally {
       setLoading(false);

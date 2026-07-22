@@ -5,10 +5,18 @@ import { api } from '../services/api';
 
 export function CreateArticlePage() {
   const [title, setTitle] = useState('');
+  const [excerpt, setExcerpt] = useState('');
   const [content, setContent] = useState('');
+  const [category, setCategory] = useState('Desenvolvimento Web');
+  const [imageUrl, setImageUrl] = useState('');
   const [image, setImage] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Cálculos em tempo real para o conteúdo do artigo
+  const characterCount = content.length;
+  const wordCount = content.trim() === '' ? 0 : content.trim().split(/\s+/).length;
+  const estimatedReadTime = Math.ceil(wordCount / 200);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,13 +24,18 @@ export function CreateArticlePage() {
 
     const formData = new FormData();
     formData.append('title', title);
+    formData.append('excerpt', excerpt);
     formData.append('content', content);
+    formData.append('category', category);
+    
+    if (imageUrl) {
+      formData.append('imageUrl', imageUrl);
+    }
     if (image) {
       formData.append('image', image);
     }
 
     try {
-      // Pega o token JWT salvo no login
       const token = localStorage.getItem('@TechBlog:token');
 
       await api.post('/articles', formData, {
@@ -55,24 +68,65 @@ export function CreateArticlePage() {
 
       <form onSubmit={handleSubmit} className="bg-white dark:bg-brand-card border border-slate-200 dark:border-brand-border rounded-2xl p-8 shadow-sm space-y-6">
         
-        <div className="space-y-1.5">
-          <label className="text-xs font-mono text-slate-500 dark:text-slate-400">Título do Artigo</label>
-          <input 
-            type="text" 
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ex: Integrando IoT com React..."
-            className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-slate-50 border-slate-300 text-slate-900 dark:bg-brand-bg dark:border-brand-border dark:text-white"
-            required 
-          />
+        {/* Título e Categoria */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="md:col-span-2 space-y-1.5">
+            <label className="text-xs font-mono text-slate-500 dark:text-slate-400">Título Principal</label>
+            <input 
+              type="text" 
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ex: Como otimizar queries no banco de dados..."
+              className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-slate-50 border-slate-300 text-slate-900 dark:bg-brand-bg dark:border-brand-border dark:text-white"
+              required 
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-mono text-slate-500 dark:text-slate-400">Categoria</label>
+            <select 
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-slate-50 border-slate-300 text-slate-900 dark:bg-brand-bg dark:border-brand-border dark:text-white cursor-pointer"
+            >
+              <option value="Desenvolvimento Web">Desenvolvimento Web</option>
+              <option value="IoT & Hardware">IoT & Hardware</option>
+              <option value="Engenharia Automotiva">Engenharia Automotiva</option>
+              <option value="Back-office & Dados">Back-office & Dados</option>
+            </select>
+          </div>
         </div>
 
+        {/* Resumo (Aparece nos cards) */}
         <div className="space-y-1.5">
-          <label className="text-xs font-mono text-slate-500 dark:text-slate-400">Capa do Artigo (Imagem)</label>
-          <div className="relative flex items-center gap-4">
-            <label className="flex items-center gap-2 px-4 py-3 rounded-xl border border-dashed border-slate-300 dark:border-brand-border bg-slate-50 dark:bg-brand-bg text-sm text-slate-600 dark:text-slate-300 hover:border-[#ff0055] cursor-pointer transition-colors w-full">
+          <label className="text-xs font-mono text-slate-500 dark:text-slate-400">Resumo (Aparece nos cards)</label>
+          <textarea 
+            value={excerpt}
+            onChange={(e) => setExcerpt(e.target.value)}
+            placeholder="Digite uma breve introdução que aparecerá nos cards da listagem..."
+            className="w-full border rounded-xl p-4 text-sm focus:outline-none focus:border-[#ff0055] transition-colors resize-none h-24 bg-slate-50 border-slate-300 text-slate-900 dark:bg-brand-bg dark:border-brand-border dark:text-white"
+            maxLength={160}
+            required 
+          />
+          <div className="flex justify-end text-xs font-mono text-slate-400">
+            <span>{excerpt.length}/160</span>
+          </div>
+        </div>
+
+        {/* URL ou Arquivo de Imagem de Capa */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-mono text-slate-500 dark:text-slate-400">URL ou Arquivo da Imagem de Capa</label>
+          <div className="flex flex-col md:flex-row gap-3">
+            <input 
+              type="text" 
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="https://images.unsplash.com/... ou selecione um arquivo ao lado"
+              className="flex-1 border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-slate-50 border-slate-300 text-slate-900 dark:bg-brand-bg dark:border-brand-border dark:text-white"
+            />
+            <label className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-dashed border-slate-300 dark:border-brand-border bg-slate-50 dark:bg-brand-bg text-sm text-slate-600 dark:text-slate-300 hover:border-[#ff0055] cursor-pointer transition-colors shrink-0">
               <ImageIcon size={18} className="text-slate-400" />
-              <span className="truncate">{image ? image.name : 'Selecionar arquivo de imagem...'}</span>
+              <span className="truncate">{image ? image.name : 'Escolher arquivo'}</span>
               <input 
                 type="file" 
                 accept="image/*"
@@ -83,17 +137,31 @@ export function CreateArticlePage() {
           </div>
         </div>
 
+        {/* Conteúdo do Artigo + Contador de Palavras e Tempo de Leitura */}
         <div className="space-y-1.5">
-          <label className="text-xs font-mono text-slate-500 dark:text-slate-400">Conteúdo Completo</label>
+          <label className="text-xs font-mono text-slate-500 dark:text-slate-400">Conteúdo do Artigo</label>
           <textarea 
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Escreva o conteúdo do seu artigo em detalhes..."
+            placeholder="Escreva seu artigo aqui..."
             className="w-full border rounded-xl p-4 text-sm focus:outline-none focus:border-[#ff0055] transition-colors resize-none h-48 bg-slate-50 border-slate-300 text-slate-900 dark:bg-brand-bg dark:border-brand-border dark:text-white"
             required 
           />
+          
+          {/* Contador Exato Abaixo do Conteúdo */}
+          <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 pt-1 px-1">
+            <div className="flex items-center gap-3">
+              <span>{characterCount} caracteres</span>
+              <span>•</span>
+              <span>{wordCount} palavras</span>
+            </div>
+            <div className="text-[#ff0055] font-medium">
+              ⏱️ Aprox. {estimatedReadTime} min de leitura
+            </div>
+          </div>
         </div>
 
+        {/* Botão de Envio */}
         <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-brand-border/50">
           <button 
             type="submit"

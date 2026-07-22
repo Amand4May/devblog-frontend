@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 
 interface ArticleCardProps {
   article: Article & { 
-    content?: string; 
+    content?: string;
+    excerpt?: string; 
     created_at?: string; 
     category?: string; 
     author?: string; 
@@ -30,7 +31,9 @@ export function ArticleCard({ article, viewMode = 'grid' }: ArticleCardProps) {
 
   const displayViews = article.views || ((Number(article.id) * 123) % 800 + 100); 
   const displayLikes = article.likes || ((Number(article.id) * 42) % 150 + 15);   
-  const displayReadTime = article.readTime || `${(Number(article.id) % 5) + 3} min`;
+  const wordsCount = article.content ? article.content.trim().split(/\s+/).length : 50;
+  const calculatedMinutes = Math.ceil(wordsCount / 200);
+  const displayReadTime = `${calculatedMinutes} min`;
 
   return (
     <Link 

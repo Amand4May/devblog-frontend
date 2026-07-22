@@ -11,7 +11,6 @@ export function Header() {
   
   const isAuthenticated = !!localStorage.getItem('@TechBlog:token'); 
   
-  // Transformamos o 'user' em um estado para a tela poder reagir e atualizar sozinha!
   const [user, setUser] = useState(() => {
     const userData = localStorage.getItem('@TechBlog:user');
     return userData ? JSON.parse(userData) : null;
@@ -38,7 +37,6 @@ export function Header() {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // NOVO: Este Hook escuta aquele "aviso" que mandamos do ProfileSettingsPage para atualizar a foto na hora!
   useEffect(() => {
     const handleStorageChange = () => {
       const userData = localStorage.getItem('@TechBlog:user');
@@ -116,7 +114,7 @@ export function Header() {
                 >
                   <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 dark:border-brand-border bg-slate-100 dark:bg-brand-bg">
                     <img 
-                      src={user?.avatar || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"} 
+                      src={user?.avatar && user.avatar.trim() !== "" ? user.avatar : "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"}
                       alt="Avatar" 
                       className="w-full h-full object-cover" 
                     />

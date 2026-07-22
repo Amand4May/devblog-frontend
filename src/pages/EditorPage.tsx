@@ -8,7 +8,6 @@ export function EditorPage() {
   const navigate = useNavigate();
   const isEditing = !!id;
 
-  // Estados do formulário
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Desenvolvimento Web');
   const [excerpt, setExcerpt] = useState('');
@@ -17,18 +16,16 @@ export function EditorPage() {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // 1. O useEffect agora busca os dados reais do banco de dados!
   useEffect(() => {
     if (isEditing) {
-      setLoading(true); // Mostra o status de carregamento no botão
+      setLoading(true); 
       
       api.get(`/articles/${id}`)
         .then(response => {
           const article = response.data;
-          // Preenche os inputs com os dados que vieram do banco
           setTitle(article.title || '');
           setCategory(article.category || 'Desenvolvimento Web');
-          setExcerpt(article.excerpt || ''); // Se seu banco não tiver excerpt, pode adaptar aqui
+          setExcerpt(article.excerpt || ''); 
           setImageUrl(article.imageUrl || '');
           setContent(article.content || '');
         })
@@ -47,7 +44,7 @@ export function EditorPage() {
     setLoading(true);
 
     try {
-      const token = localStorage.getItem('@TechBlog:token'); // Ajuste a chave do token se necessário
+      const token = localStorage.getItem('@TechBlog:token'); 
 
       const formData = new FormData();
       formData.append('title', title);
@@ -55,7 +52,6 @@ export function EditorPage() {
       if (category) formData.append('category', category);
       if (excerpt) formData.append('excerpt', excerpt);
       
-      // Se o usuário selecionou um arquivo de imagem, envia ele. Se digitou URL, envia a URL.
       if (imageFile) {
         formData.append('image', imageFile);
       } else if (imageUrl) {

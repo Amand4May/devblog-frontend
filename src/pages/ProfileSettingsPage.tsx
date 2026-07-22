@@ -6,7 +6,6 @@ export function ProfileSettingsPage() {
   const userData = localStorage.getItem('@TechBlog:user');
   const user = userData ? JSON.parse(userData) : null;
 
-  // AGORA SIM: Puxando as informações reais do usuário (se não tiver, fica vazio)
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [bio, setBio] = useState(user?.bio || '');
@@ -18,36 +17,28 @@ export function ProfileSettingsPage() {
     e.preventDefault();
 
     try {
-      // 1. Salva no banco de dados
-      await api.put('/users/me', {
+      const response = await api.put('/users/me', {
         name,
         bio,
         avatarUrl
       });
 
-      // 2. Salva no armazenamento do navegador (AGORA COM A BIO E O AVATAR!)
-      if (user) {
-        const updatedUser = { 
-          ...user, 
-          name, 
-          email, 
-          bio, 
-          avatar: avatarUrl // Salvando a foto nova no cache do navegador
-        };
-        localStorage.setItem('@TechBlog:user', JSON.stringify(updatedUser));
+      if (response.data && response.data.user) {
+        localStorage.setItem('@TechBlog:user', JSON.stringify(response.data.user));
         
-        // 3. Força um pequeno "aviso" para o Header atualizar a foto na hora
         window.dispatchEvent(new Event("storage"));
       }
 
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
       
-      window.location.reload();
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao salvar no back-end:', error);
-      alert('Erro ao salvar o perfil. Verifique o console.');
+      alert(error.response?.data?.error || 'Erro ao salvar o perfil. Verifique o console.');
     }
   };
 
@@ -66,12 +57,23 @@ export function ProfileSettingsPage() {
       <form onSubmit={handleSubmit} className="bg-white dark:bg-brand-card border border-slate-200 dark:border-brand-border rounded-2xl p-8 shadow-sm space-y-6">
         
         <div className="flex items-center gap-6 pb-6 border-b border-slate-100 dark:border-brand-border/50">
-          <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-[#ff0055] shrink-0 bg-slate-100 dark:bg-brand-bg">
-            <img src={avatarUrl || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"} alt="Avatar Preview" className="w-full h-full object-cover" />
+          <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-[#ff0055] shrink-0 bg-slate-100 dark:bg-brand-bg flex items-center justify-center">
+            {avatarUrl && avatarUrl.trim() !== "" ? (
+              <img 
+                src={avatarUrl} 
+                alt="Foto de Perfil" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+              />
+            ) : (
+              <User className="text-slate-400 dark:text-slate-600" size={32} />
+            )}
           </div>
           <div>
             <h3 className="font-bold text-slate-900 dark:text-white text-base">Sua Foto de Perfil</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Insira o link direto de uma imagem válida (URL) para atualizar seu avatar.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Insira o link direto de uma imagem válida (URL) para atualizar seu avatar. Se deixar vazio, exibiremos o ícone padrão.</p>
           </div>
         </div>
 
@@ -112,7 +114,8 @@ export function ProfileSettingsPage() {
               type="url" 
               value={avatarUrl}
               onChange={(e) => setAvatarUrl(e.target.value)}
-              className="w-full border rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-slate-50 border-slate-300 text-slate-900 dark:bg-brand-bg dark:border-brand-border dark:text-white"
+              placeholder="https://exemplo.com/sua-foto.jpg"
+              className="w-full border rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-[#ff0055] transition-colors bg-slate-50 border-slate-300 text-slate-900 dark:bg-brand-bg dark:border-brand-border dark:text-white placeholder-slate-400"
             />
           </div>
         </div>

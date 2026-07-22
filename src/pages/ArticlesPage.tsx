@@ -26,11 +26,13 @@ export function ArticlesPage() {
     }
   };
 
-  // Lógica Funcional: Filtra os artigos baseados na busca E na categoria selecionada
   const filteredArticles = useMemo(() => {
     return articles.filter(article => {
-      const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                            article.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+      const title = article.title || '';
+      const excerpt = article.excerpt || '';
+      
+      const matchesSearch = title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            excerpt.toLowerCase().includes(searchQuery.toLowerCase());
       
       const matchesCategory = selectedCategory === 'all' || 
                               article.category === selectedCategory;

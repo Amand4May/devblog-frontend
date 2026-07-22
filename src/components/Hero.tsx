@@ -37,13 +37,13 @@ export function Hero() {
         {/* Bloco do Editor de Código */}
         <div className="w-full max-w-3xl relative">
           
-          <div className="absolute -left-6 md:-left-12 top-10 backdrop-blur-md border p-4 rounded-xl shadow-2xl hidden sm:flex items-center gap-3 z-20 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#180c10]/90 dark:border-brand-border dark:text-white">
+          <div className="absolute -left-6 md:-left-18 top-8 backdrop-blur-md border p-4 rounded-xl shadow-2xl hidden sm:flex items-center gap-3 z-20 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#180c10]/90 dark:border-brand-border dark:text-white">
             <div className="p-2.5 rounded-lg bg-[#ff0055]/10 text-[#ff0055]">
               <Users size={20} />
             </div>
             <div className="text-left">
               <p className="text-xs text-slate-400 font-mono">Membros Ativos</p>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">+1.250 devs</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">+1.250 membros</p>
             </div>
           </div>
 

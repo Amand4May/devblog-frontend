@@ -18,8 +18,8 @@ interface Article {
   imageUrl?: string;
   category?: string;
   author?: string;
-  authorAvatar?: string; // Adicionado aqui
-  authorBio?: string;    // Adicionado aqui
+  authorAvatar?: string; 
+  authorBio?: string;    
   created_at: string;
   views?: number;
   likes?: number;
@@ -32,7 +32,6 @@ export function ArticleDetailPage() {
   const [article, setArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Estado para os comentários da tela
   const [comments, setComments] = useState<Comment[]>([
     {
       id: '1',
