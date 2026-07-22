@@ -1,4 +1,4 @@
-# 🚀 DevBlog — Front-end
+# </> DevBlog — Front-end
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white&labelColor=20232a" alt="React" />
