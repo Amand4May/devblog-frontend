@@ -6,6 +6,7 @@ import { ArticlesPage } from './pages/ArticlesPage';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditorPage } from './pages/EditorPage';
+import { ArticleDetailPage } from './pages/ArticleDetailPage';
 
 export function App() {
   return (
@@ -17,7 +18,8 @@ export function App() {
           {/* Rotas Públicas */}
           <Route path="/" element={<HomePage />} />
           <Route path="/artigos" element={<ArticlesPage />} />
-          
+          <Route path="/artigos/:id" element={<ArticleDetailPage />} />
+      
           <Route path="/login" element={<AuthPage initialMode="login" />} />
           <Route path="/cadastro" element={<AuthPage initialMode="register" />} />
 
