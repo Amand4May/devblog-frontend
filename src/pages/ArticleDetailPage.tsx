@@ -121,7 +121,7 @@ export function ArticleDetailPage() {
 
   // --- MÁGICA DOS NÚMEROS (Igual ao Card) ---
   const displayViews = article.views || ((article.id * 123) % 800 + 100);
-  const displayReadTime = article.readTime || `${(article.id % 5) + 3} min`;
+  const displayReadTime = article.readTime || `${Math.ceil((article.content.split(' ').length) / 200)} min`;
   
   return (
     <div className="w-full max-w-4xl mx-auto px-6 py-12 flex-1 flex flex-col">
